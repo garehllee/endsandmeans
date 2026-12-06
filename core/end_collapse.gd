@@ -111,7 +111,10 @@ func play() -> void:
 	Game.input_locked = true
 	move_to_front_of_windows()
 	_glitch.size = size
-	_black.size = size
+	# well past the screen's edges, so copies that drift off it (or into the
+	# bars around the game in Explore mode) go dark with everything else
+	_black.position = -size
+	_black.size = size * 3.0
 	var windows := _open_windows()
 	windows.sort_custom(func(a: DesktopWindow, b: DesktopWindow): return a.global_position.x < b.global_position.x)
 	var last := 0.0
