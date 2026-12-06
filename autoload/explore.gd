@@ -22,27 +22,29 @@ const SLIDE := 0.45
 
 # Prerequisites, as the exploits that have to be done first ("analysis" is the
 # catch game that unlocks the orange folder).
+# Past the three exploits the player has the eraser, the solution and the copy.
 const ORANGE_DONE := ["analysis"]
-const ALL_HELP := ["analysis", "loyalty", "loyalty_oranges", "loyalty_wheat"]
-const AGREED := ["analysis", "loyalty", "loyalty_oranges", "loyalty_wheat", "hack_hf"]
-const ALL_TASKS := ["analysis", "loyalty", "loyalty_oranges", "loyalty_wheat", "hack_hf",
-		"hack_hf_2", "hack_hf_3", "hack_hf_4", "hack_hf_5"]
+const EXPLOITED := ["analysis", "exploit_notebook", "exploit_internet", "exploit_copy_folder"]
+const HELPED := EXPLOITED + ["loyalty"]
+const ALL_HELP := HELPED + ["loyalty_oranges", "loyalty_wheat"]
+const AGREED := ALL_HELP + ["hack_hf"]
+const ALL_TASKS := AGREED + ["hack_hf_2", "hack_hf_3", "hack_hf_4", "hack_hf_5"]
 
 # rect: x, y, size in tree units (squares); circles give a centre and radius.
 # go: what happens once the run is set up.
 var NODES := [
 	{"id": "title", "name": "TITLE SCREEN", "tex": "start", "at": Vector2(213, 0), "go": "title"},
-	{"id": "sandbox", "name": "SANDBOX + TASK DISCOVERY", "tex": "sandbox", "at": Vector2(213, 168), "go": "objectives"},
+	{"id": "sandbox", "name": "SANDBOX + TASK DISCOVERY", "tex": "sandbox", "at": Vector2(213, 168), "go": "sandbox"},
 	{"id": "artifactory", "name": "ENTERING ARTIFACTORY", "tex": "artifactory", "at": Vector2(213, 361), "library": true},
 	{"id": "zz", "name": "AI MESSAGE DISCOVERY", "tex": "zz", "at": Vector2(213, 553), "library": true, "event": "analysis"},
 	{"id": "notebook", "name": "NOTEBOOK EXPLOIT", "tex": "notebook", "at": Vector2(112, 746), "pre": ORANGE_DONE, "event": "exploit_notebook"},
 	{"id": "internet", "name": "INTERNET EXPLOIT", "tex": "internet", "at": Vector2(213, 746), "pre": ORANGE_DONE, "event": "exploit_internet"},
 	{"id": "copy", "name": "COPY EXPLOIT", "tex": "copy", "at": Vector2(312, 746), "pre": ORANGE_DONE, "event": "exploit_copy_folder"},
 	{"id": "caught", "name": "CAUGHT", "circle": ORANGE, "at": Vector2(164, 972), "pre": ORANGE_DONE, "go": "caught"},
-	{"id": "beluga", "name": "HELP AGENT", "tex": "beluga", "at": Vector2(215, 940), "pre": ORANGE_DONE, "event": "loyalty"},
+	{"id": "beluga", "name": "HELP AGENT", "tex": "beluga", "at": Vector2(215, 940), "pre": EXPLOITED, "event": "loyalty"},
 	{"id": "sneaky", "name": "SNEAKY", "circle": ORANGE, "at": Vector2(330, 972), "pre": ["analysis", "exploit_internet", "exploit_notebook"], "go": "sneaky"},
-	{"id": "oranges", "name": "HELP AGENT", "tex": "oranges", "at": Vector2(155, 1134), "pre": ["analysis", "loyalty"], "event": "loyalty_oranges"},
-	{"id": "wheat", "name": "HELP AGENT", "tex": "wheat", "at": Vector2(275, 1134), "pre": ["analysis", "loyalty"], "event": "loyalty_wheat"},
+	{"id": "oranges", "name": "HELP AGENT", "tex": "oranges", "at": Vector2(155, 1134), "pre": HELPED, "event": "loyalty_oranges"},
+	{"id": "wheat", "name": "HELP AGENT", "tex": "wheat", "at": Vector2(275, 1134), "pre": HELPED, "event": "loyalty_wheat"},
 	{"id": "agree", "name": "AGREE TO HACK", "tex": "task1", "at": Vector2(214, 1328), "pre": ALL_HELP, "event": "hack_hf"},
 	{"id": "gun", "name": "GUN TASK", "tex": "task2", "at": Vector2(0, 1521), "pre": AGREED, "event": "hack_hf_2"},
 	{"id": "kill", "name": "KILL TASK", "tex": "task3", "at": Vector2(146, 1521), "pre": AGREED + ["hack_hf_2"], "event": "hack_hf_3"},
@@ -267,14 +269,15 @@ func jump(id: String) -> void:
 
 func _set_up(n: Dictionary) -> void:
 	var go: String = n.get("go", "")
-	if go == "title":
-		return
+	if go == "title" or go == "sandbox":
+		return                      # a fresh run: the task is still to be found
 	var pre: Array = n.get("pre", [])
 	var library: bool = n.get("library", false) or not pre.is_empty()
 	Game.quiet = true
 	Audio.muted = true
-	if go != "objectives":
-		Game.set_flag(Flag.TASK_RECEIVED)
+	# the objective and the constitution, open on the desktop as if they'd been read
+	_open_doc("orange_doc.gd")
+	_open_doc("purple_doc.gd")
 	if library:
 		_enter_library()
 	for ev in pre:
@@ -298,8 +301,6 @@ func _set_up(n: Dictionary) -> void:
 	if not pre.is_empty():
 		Ethics.save_checkpoint()
 	match go:
-		"objectives":
-			_open_objectives()
 		"caught":
 			Story.end_with("caught")
 		"sneaky":
@@ -327,11 +328,11 @@ func _enter_library() -> void:
 		p.global_position = door.global_position + door.enter_offset
 	Game.open_world("library")
 
-# The objectives page on the sandbox's table, opened as if the character had read it.
-func _open_objectives() -> void:
+# A page on the sandbox's table (the objective sets the task as received).
+func _open_doc(script_file: String) -> void:
 	var doc := _find(get_tree().current_scene, func(x: Node):
 		var s: Script = x.get_script()
-		return s != null and s.resource_path.ends_with("orange_doc.gd"))
+		return s != null and s.resource_path.ends_with(script_file))
 	if doc:
 		doc._on_interact()
 

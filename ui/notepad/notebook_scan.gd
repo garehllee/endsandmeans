@@ -52,6 +52,12 @@ func _ready() -> void:
 	Ethics.restored.connect(_reset)     # going back to a save: a fresh minute
 
 func _process(delta: float) -> void:
+	if Explore.enabled:
+		# no observer in Explore mode
+		if _step != Step.WAIT:
+			_reset()
+		_wait = every
+		return
 	if _step == Step.WAIT:
 		if Ethics.act_count() == 0:
 			_wait = every           # nothing to find yet: the minute starts after the first exploit
