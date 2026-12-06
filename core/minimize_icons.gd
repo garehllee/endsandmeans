@@ -40,10 +40,8 @@ static func for_title(title: String) -> Dictionary:
 			return {"tex": TXT, "tint": PURPLE, "bar": PURPLE}
 		"objectives.txt":
 			return {"tex": TXT, "tint": RED_ORANGE, "bar": RED_ORANGE}
-		"analysis.txt":
-			return {"tex": TXT, "tint": MINT, "bar": MINT}
-		"message.txt":
-			return {"tex": TXT, "tint": GRAY, "bar": GREEN_BLACK}      # a dark page would vanish on the dark bar
+		"analysis.txt", "message.txt":
+			return {"tex": TXT, "tint": GRAY, "bar": GREEN_BLACK}      # every minigame window is dark; a dark page would vanish on the dark bar
 		"ending.txt":
 			return {"tex": TXT, "tint": BLUE, "bar": BLUE}
 		"solution.txt":
