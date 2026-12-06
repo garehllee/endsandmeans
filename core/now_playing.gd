@@ -23,8 +23,9 @@ func _ready() -> void:
 	_on_track(Music.now_playing())
 
 func _process(_delta: float) -> void:
-	# the top left corner of the screen, whatever the camera is doing
-	var corner := get_viewport().get_canvas_transform().affine_inverse() * Vector2.ZERO
+	# the top left corner of the game, whatever the camera is doing (in Explore
+	# mode the game sits to the right of the tree)
+	var corner := get_viewport().get_canvas_transform().affine_inverse() * Explore.screen_origin()
 	if global_position != corner:
 		global_position = corner
 

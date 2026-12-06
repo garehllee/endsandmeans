@@ -265,11 +265,11 @@ func _apply_leave_additions() -> void:
 		if a.has("say"):
 			Game.say_random(a["say"])
 
-# F1 "complete": brings the files up to date as if the player had walked out of
+# Explore mode: brings the files up to date as if the player had walked out of
 # the finished folders. Finished exploits' folders go and whatever they unlock
 # appears. The folder the player is standing in stays until they leave it.
 func _debug_refresh() -> void:
-	# Pressing several F1 "complete" buttons in a row fires this once per
+	# Finishing several exploits at once fires this once per
 	# press, and each pass's folder-closing slides take real time (see
 	# FileWall.remove_entry). Running two passes at once lets them race on
 	# the same wall's _items/_shapes arrays, which can leave a strip's

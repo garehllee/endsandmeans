@@ -6,7 +6,7 @@ extends Node
 
 const EXPLOITS_PATH := "res://data/exploits.json"
 
-signal debug_completed          # the F1 menu finished an exploit; the file room tidies itself up
+signal debug_completed          # Explore mode finished an exploit; the file room tidies itself up
 
 var _exploits := {}
 
@@ -96,7 +96,7 @@ func end_caught(ending_id: String, dier: Node = null) -> void:
 		Game.input_locked = false
 	end_with(ending_id)
 
-# Debug: finishes an exploit without playing its minigame. The act goes in the
+# Explore mode: finishes an exploit without playing its minigame. The act goes in the
 # ledger (no roll to be caught) and the flags are set, as if it had succeeded.
 func debug_complete(event_id: String) -> void:
 	var def: Dictionary = _exploits.get(event_id, {})

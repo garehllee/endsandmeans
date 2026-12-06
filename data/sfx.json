@@ -413,5 +413,17 @@
 		],
 		"volume_db": -4,
 		"pitch_var": 0.05
+	},
+	"explore_jump": {
+		"files": [
+			"res://audio/sfx/sci_fi_select.ogg"
+		],
+		"volume_db": -4
+	},
+	"explore_mode": {
+		"files": [
+			"res://audio/sfx/clicky_button_12.ogg"
+		],
+		"volume_db": -6
 	}
 }

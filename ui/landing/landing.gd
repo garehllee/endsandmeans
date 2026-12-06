@@ -15,6 +15,16 @@ const SPEED := 230.0           # pixels a second
 const SPIN := 0.25             # radians a second
 const FADE := 0.7
 
+# Standard or Explore, bottom left. Explore opens the game's tree beside the game.
+const RADIO_ON := preload("res://art/explore/radio_on.webp")
+const RADIO_OFF := preload("res://art/explore/radio_off.webp")
+const LABELS := [preload("res://art/explore/label_standard.webp"), preload("res://art/explore/label_explore.webp")]
+const MODE_SCALE := 1.3
+const MODE_MARGIN := Vector2(110.0, 110.0)
+const MODE_GAP := 150.0        # between the two rows
+const HOVER := Color("002aff")
+var _mode_hover := -1
+
 var _canvas: Control
 var _pos := Vector2.ZERO
 var _vel := Vector2.ZERO
@@ -24,6 +34,7 @@ var _leaving := false
 
 func _ready() -> void:
 	layer = 110
+	add_to_group("explore_fit")     # Explore mode shrinks it with the rest of the game
 	Game.input_locked = true
 	_canvas = Control.new()
 	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -56,9 +67,11 @@ func _process(delta: float) -> void:
 			_vel.y = absf(_vel.y) * (1.0 if _pos.y < r else -1.0)
 		_pos = _pos.clamp(Vector2(r, r), size - Vector2(r, r))
 		_rot += SPIN * delta
-	var over := _over(_canvas.get_local_mouse_position())
+	var mouse := _canvas.get_local_mouse_position()
+	_mode_hover = -1 if _leaving else _mode_at(mouse)
+	var over := _mode_hover < 0 and _over(mouse)
 	_hover = move_toward(_hover, 1.0 if over and not _leaving else 0.0, delta / 0.12)
-	_canvas.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if over else Control.CURSOR_ARROW
+	_canvas.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if over or _mode_hover >= 0 else Control.CURSOR_ARROW
 	_canvas.queue_redraw()
 
 func _over(p: Vector2) -> bool:
@@ -77,8 +90,41 @@ func _on_input(event: InputEvent) -> void:
 		var st := event as InputEventScreenTouch
 		pressed = st.pressed
 		at = st.position
-	if pressed and _over(at):
+	if not pressed:
+		return
+	var row := _mode_at(at)
+	if row >= 0:
+		Audio.play("explore_mode")
+		Explore.set_enabled(row == 1)
+	elif _over(at):
 		_leave()
+
+# Row 0 is Standard, row 1 Explore: the radio button and its word.
+func _mode_rect(row: int) -> Rect2:
+	var size := _screen()
+	var h := RADIO_ON.get_height() * MODE_SCALE
+	var y := size.y - MODE_MARGIN.y - h - MODE_GAP * (1 - row)
+	var w := (RADIO_ON.get_width() + 20.0) * MODE_SCALE + (LABELS[row] as Texture2D).get_width() * MODE_SCALE
+	return Rect2(MODE_MARGIN.x, y, w, h)
+
+func _mode_at(p: Vector2) -> int:
+	for row in 2:
+		if _mode_rect(row).grow(12.0).has_point(p):
+			return row
+	return -1
+
+func _draw_modes() -> void:
+	var picked := 1 if Explore.enabled else 0
+	for row in 2:
+		var r := _mode_rect(row)
+		var rs := RADIO_ON.get_size() * MODE_SCALE
+		var radio := Rect2(r.position, rs)
+		_canvas.draw_texture_rect(RADIO_ON if row == picked else RADIO_OFF, radio, false)
+		var lt: Texture2D = LABELS[row]
+		var ls := lt.get_size() * MODE_SCALE
+		_canvas.draw_texture_rect(lt, Rect2(Vector2(radio.end.x + 20.0 * MODE_SCALE, r.get_center().y - ls.y * 0.5), ls), false)
+		if row == _mode_hover:
+			_canvas.draw_rect(r.grow(14.0), HOVER, false, 5.0)
 
 func _leave() -> void:
 	_leaving = true
@@ -102,3 +148,4 @@ func _draw_landing() -> void:
 	_canvas.draw_set_transform(_pos, _rot, Vector2.ONE)
 	_canvas.draw_texture_rect(ICON, Rect2(-s * 0.5, -h * 0.5, s, h), false)
 	_canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_draw_modes()

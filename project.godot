@@ -21,10 +21,10 @@ Game="*uid://c7rktf11pcmth"
 Save="*res://autoload/save.gd"
 Ethics="*res://autoload/ethics.gd"
 Story="*res://autoload/story.gd"
-Debug="*res://autoload/debug.gd"
 Pets="*res://autoload/pets.gd"
 Audio="*res://autoload/audio.gd"
 Music="*res://autoload/music.gd"
+Explore="*res://autoload/explore.gd"
 
 [display]
 

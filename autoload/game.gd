@@ -61,8 +61,14 @@ func timestamp() -> String:
 # count without it).
 var telling := false
 
+# Explore mode sets this while it puts a run together, so the notepad
+# doesn't fill up with everything it skips over.
+var quiet := false
+
 # Write a fixed line. kind is "thought" or "action".
 func say(text: String, kind := "thought") -> void:
+	if quiet:
+		return
 	line_logged.emit(timestamp(), text, kind)
 
 # Write a random line from data/lines.json, filling in {placeholders}.

@@ -60,6 +60,7 @@ const SFX_PATH := "res://data/sfx.json"
 var _sfx := {}
 var _last := {}        # name -> the variant played last
 var _loops := {}       # name -> the player looping it
+var muted := false     # Explore mode, while it skips ahead
 var played := {}       # name -> how many times it has played (for checking)
 var _last_at := {}     # name -> when it last played (msec), for its min_gap
 
@@ -84,6 +85,8 @@ func _pick(name: String) -> String:
 
 # Plays a named sound once. `volume_db` is added to its own volume.
 func play(name: String, volume_db := 0.0) -> void:
+	if muted:
+		return
 	if _sfx.is_empty():
 		_load_sfx()
 	var e: Dictionary = _sfx.get(name, {})
