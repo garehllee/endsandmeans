@@ -111,11 +111,12 @@ func _on_world_opened(id: String, _params: Dictionary) -> void:
 	match id:
 		"library":
 			_on_arrive()
-		"analysis":
+		"analysis", "exploit":
+			# the character is in the choice window now; don't leave a second one in here
 			create_tween().tween_property(player, "modulate:a", 0.0, 0.3)
 
 func _on_world_closed(id: String, _result: Dictionary) -> void:
-	if id == "analysis":
+	if id == "analysis" or id == "exploit":
 		create_tween().tween_property(player, "modulate:a", 1.0, 0.3)
 	_apply_additions()
 	# Also place any "on_leave" additions whose conditions are already met,
