@@ -1622,6 +1622,7 @@ func _tick_bg_glitch(dt: float, k: float) -> void:
 	var mat := _bg_glitch.material as ShaderMaterial
 	var amount := lerpf(config.bg_glitch.x, config.bg_glitch.y, pow(k, 1.2)) * randf_range(0.85, 1.0)
 	mat.set_shader_parameter("amount", amount)
+	mat.set_shader_parameter("px_scale", ViewportFit.px_scale)
 	_bg_seed_t -= dt
 	if _bg_seed_t <= 0.0:
 		_bg_seed_t = randf_range(0.03, 0.09)

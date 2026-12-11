@@ -46,6 +46,12 @@ func _ready() -> void:
 	resized.connect(_place_bar)
 	_place_bar.call_deferred()
 	visibility_changed.connect(_on_visibility_changed)
+	# a window that shows a world draws it at the size it is on screen
+	var box := get_node_or_null("Frame/Content/SubViewportContainer") as SubViewportContainer
+	if box and box.stretch:
+		var fit := ViewportFit.new()
+		add_child(fit)
+		fit.setup(box)
 	Game.world_opened.connect(func(_id: String, _p: Dictionary): _update_min_btn())
 	Game.world_closed.connect(func(_id: String, _r: Dictionary): _update_min_btn())
 

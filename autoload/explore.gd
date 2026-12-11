@@ -80,6 +80,8 @@ const LINES := [
 
 var enabled := false
 var _amount := 0.0            # 0 = standard, 1 = explore fully open
+var _eased := 0.0             # the same, eased: what the screen shows
+var _fit_key := []            # what the camera was last fitted to (so it's only redone on a change)
 var _panel: Control
 var _tex := {}
 var _hover := -1
@@ -119,7 +121,7 @@ func _panel_width() -> float:
 # The share of the screen the game keeps (1 in standard).
 func game_scale() -> float:
 	var w := _screen().x
-	return 1.0 - _amount * _panel_width() / w
+	return 1.0 - _eased * _panel_width() / w
 
 # Where the game's top left corner is on screen.
 func screen_origin() -> Vector2:
@@ -131,27 +133,35 @@ func _process(delta: float) -> void:
 	var target := 1.0 if enabled else 0.0
 	if _amount != target:
 		_amount = move_toward(_amount, target, delta / SLIDE)
-	var eased := _ease(_amount)
-	_fit_game(eased)
+	_eased = _ease(_amount)
+	# the camera and the title screen only need fitting again when something changed
+	var sz := _screen()
+	var scene := get_tree().current_scene
+	var key := [_eased, sz, scene.get_instance_id() if scene else 0, get_tree().get_node_count_in_group("explore_fit")]
+	if key != _fit_key:
+		_fit_key = key
+		_fit_game()
 	_panel.visible = _amount > 0.0
 	if _panel.visible:
 		var pw := _panel_width()
-		_panel.position = Vector2(pw * eased - pw, 0.0)
-		_panel.size = Vector2(pw, _screen().y)
-		_panel.queue_redraw()
+		_panel.position = Vector2(pw * _eased - pw, 0.0)
+		var psize := Vector2(pw, sz.y)
+		if _panel.size != psize:
+			_panel.size = psize
+			_panel.queue_redraw()
 	if _press_t > 0.0:
 		_press_t = maxf(_press_t - delta, 0.0)
+		if _press_t == 0.0:
+			_panel.queue_redraw()
 
 func _ease(t: float) -> float:
 	return t * t * (3.0 - 2.0 * t)
 
 # The desktop's camera and the title screen shrink into the space right of the tree.
-func _fit_game(eased: float) -> void:
-	var saved := _amount
-	_amount = eased
+func _fit_game() -> void:
+	var eased := _eased
 	var s := game_scale()
 	var origin := screen_origin()
-	_amount = saved
 	var sz := _screen()
 	var scene := get_tree().current_scene
 	var cam := scene.get_node_or_null("Camera2D") as Camera2D if scene else null
@@ -208,6 +218,7 @@ func _on_input(event: InputEvent) -> void:
 		if i >= 0 and not _busy and _amount >= 1.0:
 			_pressed = i
 			_press_t = 0.15
+			_panel.queue_redraw()
 			jump(NODES[i]["id"])
 
 func _draw_panel() -> void:

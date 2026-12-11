@@ -17,6 +17,7 @@ uniform sampler2D screen_texture : hint_screen_texture, filter_nearest;
 uniform float amount = 0.0;
 uniform float seed = 0.0;
 uniform float patches = 0.0;
+uniform float px_scale = 1.0;   // pixels per unit, under 1 when drawn at a fraction of its size (see core/viewport_fit.gd)
 
 float hash(vec2 p) {
 	p = fract(p * vec2(443.897, 441.423));
@@ -59,7 +60,7 @@ vec3 sorted(vec2 at, vec2 dir, float reach) {
 }
 
 void fragment() {
-	vec2 px = SCREEN_PIXEL_SIZE;
+	vec2 px = SCREEN_PIXEL_SIZE * px_scale;
 	vec2 uv = SCREEN_UV;
 	vec2 pix = floor(uv / px);
 	float aspect = px.y / px.x;                 // screen width over height

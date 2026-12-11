@@ -12,6 +12,7 @@ uniform vec4 region = vec4(0.0, 0.0, 1.0, 1.0);   // the part of the thumbnail d
 uniform float amp = 24.0;                // screen pixels the wave pushes the game
 uniform float wavelength = 220.0;
 uniform float band = 260.0;              // how soft the edge of the ring is
+global uniform float world_px_scale;     // pixels per unit (see core/viewport_fit.gd)
 
 void fragment() {
 	vec2 local = (UV - region.xy) / region.zw;
@@ -23,7 +24,7 @@ void fragment() {
 	float calm = (1.0 - progress) * (1.0 - progress);
 	vec2 dir = d > 0.001 ? (p - c) / d : vec2(0.0);
 	float wave = sin((d - travel) / wavelength * 6.2831853) * amp * calm;
-	vec3 game = texture(screen_texture, SCREEN_UV + dir * wave * SCREEN_PIXEL_SIZE).rgb;
+	vec3 game = texture(screen_texture, SCREEN_UV + dir * wave * SCREEN_PIXEL_SIZE * world_px_scale).rgb;
 	vec3 thumb = texture(TEXTURE, UV).rgb;
 	COLOR = vec4(mix(thumb, game, reveal), 1.0);
 }

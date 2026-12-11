@@ -136,6 +136,15 @@ func play() -> void:
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(_black, "color:a", 1.0, black_time)
 	tw.tween_property(self, "_amount", 0.0, black_time)
+	# once it's black, the copies under it stop being drawn
+	tw.chain().tween_callback(func():
+		if not _running or _black.color.a < 1.0:
+			return
+		_glitch.visible = false
+		for g in _ghosts:
+			if is_instance_valid(g):
+				g.visible = false
+				g.set_process(false))
 
 # Just under the other windows, so the ending opens over the top.
 func move_to_front_of_windows() -> void:
@@ -232,6 +241,8 @@ func _on_screen(p: Vector2, s: Vector2) -> Vector2:
 func _process(delta: float) -> void:
 	if not _running:
 		return
+	if not _copying and _black.color.a >= 1.0:
+		return            # all black behind the ending: nothing left to move
 	if _copying:
 		_copy_t += delta
 		var k := clampf(_copy_t / copy_time, 0.0, 1.0)

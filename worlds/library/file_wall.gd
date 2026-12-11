@@ -242,6 +242,10 @@ func grace(seconds: float) -> void:
 
 func _process(delta: float) -> void:
 	_poll_textures()
+	# Nothing here moves unless the artifactory is on screen and being walked
+	# around in (on the title screen and in the sandbox it isn't open at all).
+	if not is_visible_in_tree() or Game.active_world != "library":
+		return
 	_tick_glitch(delta)
 	if pulse_index >= 0:
 		_pulse_t += delta
